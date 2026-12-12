@@ -221,3 +221,9 @@ October20 Queen #65 release preparation: all23 accepted native fights, clean32-c
 
 
 October20 Queen #65 is published and verified: gameplayfb79341/Pages39363369509/API built/no-error/all ten frozen public bytes pass. Public original-RAF touch/TV each creates a pool and actual wide-only reed catch with zero incoming/end damage, mana, paid casts, hits, kills, knockout or browser errors, aids off. All12 public captures are inspected on one sheet,149 selected local/public total.959 distinct resumed-sweep results remain distinct from one clean combined invocation. Atlas/Meridian full/public gates and final all19 #68 visibility/progression fixes remain open; no hardware or continuous family-play verdict follows.
+
+## Atlas and lasting repairs
+
+Atlas #66 shipped in 6abe71e. [Pages run 48923449858](https://github.com/haydenwatkins/Nobodys-Quest/actions/runs/48923449858) succeeded for that commit, the build API reported a clean build, and all six changed public files matched the tested bytes. The resumed regression passed 972 cases in 270 files. The restored results were checked against the TAP logs and source hashes, and Worldwake passed again.
+
+From a supplied five-Mark checkpoint, original-speed public touch and TV controller input rebuilt a stone and crossed the live fault (65.33 and 64.05 controlled pixels). Both runs recorded zero damage, mana expenditure, paid casts, hits, kills, knockouts or browser errors with both help lights off. All eight captures were inspected. Atlas hides Patchling on the far bank in both crossing views. The shared visibility fix has local evidence under #68 and is still pending publication. These are automated Chromium checks.
