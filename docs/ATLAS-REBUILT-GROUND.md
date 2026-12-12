@@ -1,6 +1,6 @@
 # Atlas’s rebuilt ground
 
-October19,2026. [Issue #66](https://github.com/haydenwatkins/Nobodys-Quest/issues/66). Implemented in isolation; not shipped. Tansy #64 and Queen #65 retain their independent release gates.
+October19,2026. [Issue #66](https://github.com/haydenwatkins/Nobodys-Quest/issues/66). Published December 12. See the release evidence below.
 
 Atlas asks the player to rebuild a usable crossing while a mountain keeps reshaping the court. Replace his seven-family sampler with a short committed fault and a separate aimed weight. A fault has real walking collision, not a damage-immunity stripe. Free damaging arts turn a nearby loose stone into a small solid crossing. It repairs only that part of the fault; the long way around either end remains complete. The bridge stops no projectile, grants no invulnerability, cancels no phrase, stuns nobody and does not damage or bypass Atlas’s nine-point Blunt Ward.
 
@@ -46,3 +46,9 @@ The six phone/TV/portrait-tablet × HD/base local workflows were rerun; all 84 s
 The complete regression result, separate exact-release Pages deployment, public source-byte check and public real-time touch/controller verification remain required before claiming release.
 
 The renewed complete per-file sweep now passes 972 cases across 270 test files, including the separate 3D tests. The first sweep exposed one obsolete Worldwake registry assertion that still expected Atlas's retired sampler. The assertion was updated to his actual fault and falling-stone actions; both independent review axes and the corrected test passed. The final report reuses 269 independent passing files only after checking the unchanged runtime, every other test hash, a clean checkout and the tracked dependency diff; it reruns the corrected Worldwake file. This is a resumed per-file sweep, not one combined invocation. The public release and original-RAF touch/TV gates remain pending.
+
+## December 12 public verification
+
+Atlas #66 shipped in 6abe71e. [Pages run 48923449858](https://github.com/haydenwatkins/Nobodys-Quest/actions/runs/48923449858) succeeded for that commit, the build API reported a clean build, and all six changed public files matched the tested bytes. The resumed regression passed 972 cases in 270 files. The restored results were checked against the TAP logs and source hashes, and Worldwake passed again.
+
+From a supplied five-Mark checkpoint, original-speed public touch and TV controller input rebuilt a stone and crossed the live fault (65.33 and 64.05 controlled pixels). Both runs recorded zero damage, mana expenditure, paid casts, hits, kills, knockouts or browser errors with both help lights off. All eight captures were inspected. Atlas hides Patchling on the far bank in both crossing views. The shared visibility fix has local evidence under #68 and is still pending publication. These are automated Chromium checks.
