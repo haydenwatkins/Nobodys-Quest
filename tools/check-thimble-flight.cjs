@@ -37,9 +37,26 @@ async function trip(browser,width,height){
   assert.match(await page.locator('body').innerText(),tablet?/Adventure 2/:/sample/i);
   if(tv){
     await page.evaluate(()=>window.pad.buttons[0].pressed=true);
-    await page.waitForTimeout(900);
+    // Measure Patchling’s turquoise scarf on the painted canvas across the handoff.
+    const scarfHeight=()=>page.locator('canvas').evaluate(canvas=>{
+      const {width,height}=canvas;
+      const pixels=canvas.getContext('2d').getImageData(0,0,width,height).data;
+      const rows=[];
+      for(let i=0;i<pixels.length;i+=4){
+        if(pixels[i]===59&&pixels[i+1]===185&&pixels[i+2]===180)rows.push(Math.floor(i/4/width));
+      }
+      return rows.reduce((a,b)=>a+b,0)/rows.length/height;
+    });
+    await page.waitForTimeout(1850);
+    assert.ok(await scarfHeight()>.55,'held launch must leave Thimble gliding');
+    await shot('held-launch');
     assert.match(await page.locator('#hint').innerText(),/Hold A/);
     await page.evaluate(()=>window.pad.buttons[0].pressed=false);
+    await page.waitForTimeout(250);
+    await page.evaluate(()=>window.pad.buttons[0].pressed=true);
+    await page.waitForTimeout(1800);
+    assert.ok(await scarfHeight()<.4,'fresh controller press must lift Thimble');
+    await shot('fresh-climb');
     await page.reload();await page.evaluate(()=>document.fonts.ready);
   }
   await shot('cover');
@@ -90,6 +107,6 @@ async function trip(browser,width,height){
     await saved.keyboard.press('Space');
     assert.match(await saved.locator('#hint').innerText(),/Space/);
     await saved.close();
-    for(const [w,h] of [[667,375],[768,1024],[1280,720]])await trip(browser,w,h)}
+    for(const [w,h] of process.argv.includes('--tv')?[[1280,720]]:[[667,375],[768,1024],[1280,720]])await trip(browser,w,h)}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

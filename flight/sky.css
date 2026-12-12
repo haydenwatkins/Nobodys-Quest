@@ -29,3 +29,6 @@ h2{font-size:min(10vw,8vh)}
 #hud{position:absolute;inset:0}
 #pause::after{content:"";display:inline-block;vertical-align:middle;width:.28em;height:.7em;border-inline:.16em solid currentColor}
 @media (max-width:430px) and (orientation:portrait){#cover{top:27%}#rest{top:25%}}
+@media (max-aspect-ratio:6/5){#hint{top:auto;bottom:max(3%,env(safe-area-inset-bottom))}}
+#rest:not([hidden]){background:radial-gradient(ellipse,#171839d9 0%,#17183999 47%,transparent 72%);padding:2vmin 0}
+@media (max-height:390px) and (min-aspect-ratio:6/5){#cover{top:44%}}
