@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16204e">
+<title>Thimble’s First Flight · Patchling’s Quest</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="sky.css">
+<canvas aria-label="Thimble’s flight above Sunrise Quay"></canvas>
+<div id="play">
+  <section id="cover">
+    <div class="brand">✦　 PATCHLING’S QUEST　 ✦</div>
+    <h1>Thimble’s<br><em>First Flight</em></h1>
+    <button id="launch">Take flight <span>➜</span></button>
+    <p id="from"></p>
+  </section>
+  <section id="hud" hidden>
+    <div id="lights">✦ 0</div>
+    <div id="hint">Hold to climb · Let go to glide</div>
+  </section>
+  <section id="rest" hidden>
+    <div class="brand">✦　 SUNRISE QUAY　 ✦</div>
+    <h2></h2>
+    <p id="message"></p>
+    <button id="again">Fly again</button>
+  </section>
+  <aside><button id="pause" aria-label="Pause" hidden></button><button id="audio" aria-label="Toggle sound">♫</button></aside>
+</div>
+<script src="flight.js"></script>
+</html>

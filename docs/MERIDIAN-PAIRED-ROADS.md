@@ -1,6 +1,6 @@
 # Meridian’s paired roads
 
-October19,2026. [Issue #67](https://github.com/haydenwatkins/Nobodys-Quest/issues/67). Implemented in isolation, not shipped. Queen #65 and Atlas #66 retain their separate publication gates.
+October19,2026. [Issue #67](https://github.com/haydenwatkins/Nobodys-Quest/issues/67). Published December 12. See the release evidence below.
 
 Meridian asks the player to give a moving danger one road and themselves another. Replace the eight-family attack sampler with one deliberate pair: Tess’s actual connected traveling bead and Atlas’s actual walking crack. Both lessons are guaranteed by the six World Marks required to reach this trial. Two useful learned consequences are enough; do not add every earlier guardian’s props to the screen.
 
@@ -45,3 +45,21 @@ Six complete virtual50ms browser workflows pass on phone667×375 touch, TV1280×
 Original-RAF local touch and TV each pass actual knot redirection, one repair and controlled crossing after actual gap opening/node commitment while both fault and bead remain live:65.33545/70.57464 controlled pixels, zero damage/mana/paid casts/hits/kills/knockouts/browser errors, both help lights off and unchanged82HP/10Ward/62speed. Touch and controller pass in separate documented invocations. Failed pilot/controller captures are excluded. Ten successful real-time images are individually inspected; the first image per mode is startup before Meridian. The112 selected layout/real-time images have a hash manifest in the verification artifacts.
 
 The fresh complete44-case affected invocation passes (1113937.31409ms), including all eight new cases and retained Atlas/Tess/generic/help/physical-gift/handoff/mastery checks. The helper/docs delta reviews at5589921 report Spec0 and Standards0; the Spec reviewer independently verifies all112 image hashes and complete phone teaching text. Full source-frozen integration is running. Separate exact Pages/public-byte release and public original-RAF touch/TV remain gates. These automated checks do not establish physical-device or continuous family playtesting. The concrete final all19 audit is tracked by #68 and BOSS-ROSTER-ACCEPTANCE.md; it preserves the wider roadmap.
+
+## October 28 recovery verification
+
+After the earlier isolated workspace and scratch artifacts were absent, Meridian's pushed branch was recovered and merged with Queen's published documentation. Its fresh source-frozen per-file regression sweep is still running; backed-up partial results are not a complete pass. The missing former workspace has no diagnosed cause.
+
+All six phone/TV/portrait-tablet × HD/base local workflows were rerun and all 102 resulting selected images inspected, including the full phase instructions and saved Spark. The previously observed phone Quick Mix overlap and the obsolete “Roadlight” gift wording remain queued in #68; these checks do not claim those presentation gaps are fixed in this branch. The supplied portfolio, Marks, initial pose and later-phase/last-hit fixtures are not a continuous earned campaign.
+
+The renewed local original-RAF touch and TV checks each redirected a real bead and built a real crossing while the field and bead remained live, covering 61.32 and 65.19 controlled pixels with no damage, paid casts, hits, kills, knockout or browser errors; both help lights were off. All ten selected captures were inspected, including two startup captures. A first touch driver run overshot its exact waypoint after an actual crossing and failed; the helper now stops on the required real crossing threshold, while retaining the original active-field, continuing bead, distance, input and resource assertions. The failed run is excluded. Exact Pages deployment, public bytes and public real-time input remain required; no physical-device or family-play result is claimed.
+
+## December 12 regression checkpoint
+
+The resumed per-file regression passed 980 cases across 271 files. The initial pass found one outdated Worldwake expectation for Atlas. The corrected registry assertion passed independently. The resumed sweep retained 270 passing files after verifying the tracked dependency diff and unchanged source and test hashes. On recovery we checked all TAP logs against their records and reran Worldwake again. Merging the Atlas release into this branch changed only documentation. The six changed runtime files are frozen for comparison with Pages.
+
+## December 12 public verification
+
+Meridian #67 shipped in 91f7b48. [Pages run 48923805291](https://github.com/haydenwatkins/Nobodys-Quest/actions/runs/48923805291) succeeded, the build API reported a clean build, and all six changed public files matched the tested bytes. The resumed regression passed 980 cases in 271 files.
+
+From a supplied six-Mark portfolio and starting pose, original-speed public touch and TV input redirected the actual bead, built a crossing and walked 63.94 and 65.00 controlled pixels while the same bead and fault remained active. Both recorded zero damage, mana expenditure, paid casts, hits, kills, knockouts or browser errors with both lights off. An initial touch attempt missed the approach tolerance before the knot and is excluded. The unchanged driver passed on retry. All ten passing captures were inspected. The later phone overlap with Quick Mix and outdated Spark wording remain under #68. These are browser checks, not a continuous family campaign.
