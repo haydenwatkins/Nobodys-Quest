@@ -10,10 +10,13 @@ async function trip(browser,width,height){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
-  if(tablet)await page.addInitScript(()=>{
+  await page.addInitScript(tablet=>{
+    if(tablet){
     localStorage.setItem('nobodys-quest-active-slot','2');
     localStorage.setItem('nobodys-quest-save-v2-slot-2',JSON.stringify({delivery:{keeper:true,parcels:['present']},town:{requests:[]}}));
-  });
+    }
+    window.beforeStorage=JSON.stringify(localStorage);
+  },tablet);
   if(tv)await page.addInitScript(()=>{
     window.pad={buttons:Array.from({length:12},()=>({pressed:false})),axes:[0,0]};
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]});
@@ -29,9 +32,16 @@ async function trip(browser,width,height){
   assert.equal(response.status(),200);
   await page.evaluate(()=>document.fonts.ready);
   const saves=()=>page.evaluate(()=>JSON.stringify(localStorage));
-  const before=await saves();
+  const before=await page.evaluate(()=>window.beforeStorage);
   assert.match(await page.title(),/Thimble’s First Flight/);
   assert.match(await page.locator('body').innerText(),tablet?/Adventure 2/:/sample/i);
+  if(tv){
+    await page.evaluate(()=>window.pad.buttons[0].pressed=true);
+    await page.waitForTimeout(900);
+    assert.match(await page.locator('#hint').innerText(),/Hold A/);
+    await page.evaluate(()=>window.pad.buttons[0].pressed=false);
+    await page.reload();await page.evaluate(()=>document.fonts.ready);
+  }
   await shot('cover');
   if(tv)await press(0);else await page.locator('#launch').tap();
   assert.ok(await page.locator('#hud').isVisible());
@@ -41,7 +51,10 @@ async function trip(browser,width,height){
   if(tv)await press(0);else await page.locator('#again').tap();
   assert.ok(await page.locator('#hud').isVisible());
   const cdp=await page.context().newCDPSession(page);
+  let held=false;
   async function lift(on){
+    if(held===on)return;
+    held=on;
     if(tv)await page.evaluate(on=>window.pad.buttons[0].pressed=on,on);
     else await cdp.send('Input.dispatchTouchEvent',{type:on?'touchStart':'touchEnd',touchPoints:on?[{x:110,y:240,id:3}]:[]});
   }
@@ -66,6 +79,17 @@ async function trip(browser,width,height){
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
-  try{for(const [w,h] of [[667,375],[768,1024],[1280,720]])await trip(browser,w,h)}
+  try{
+    const saved=await browser.newPage();
+    await saved.goto(url);
+    for(const [complete,expected] of [['false',/Sample/],[true,/Adventure 1/]]){
+      await saved.evaluate(complete=>localStorage.setItem('nobodys-quest-save-v2-slot-1',JSON.stringify({delivery:{complete}})),complete);
+      await saved.reload();
+      assert.match(await saved.locator('#from').innerText(),expected);
+    }
+    await saved.keyboard.press('Space');
+    assert.match(await saved.locator('#hint').innerText(),/Space/);
+    await saved.close();
+    for(const [w,h] of [[667,375],[768,1024],[1280,720]])await trip(browser,w,h)}
   finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

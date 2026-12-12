@@ -4,12 +4,14 @@ function read(key){
   try{return JSON.parse(localStorage.getItem(key))}catch{return null}
 }
 function homecoming(){
-  const slot=read('nobodys-quest-active-slot');
-  const save=[1,2,3].includes(slot)&&read('nobodys-quest-save-v2-slot-'+slot);
+  const selected=read('nobodys-quest-active-slot');
+  const slot=[1,2,3].includes(selected)?selected:1;
+  const save=read('nobodys-quest-save-v2-slot-'+slot);
   const delivery=save?.delivery,parcels=Array.isArray(delivery?.parcels)?delivery.parcels:[];
   const requests=Array.isArray(save?.town?.requests)?save.town.requests:[];
-  if(!delivery?.complete&&!parcels.includes('present'))return {name:'Sample adventure',bridge:true,bread:true,light:true,paint:true};
-  return {name:'Adventure '+slot,bridge:!!(delivery.complete||delivery.keeper),bread:delivery.complete||parcels.includes('bread'),light:requests.includes('beacon'),paint:requests.includes('dragon')};
+  const complete=delivery?.complete===true;
+  if(!complete&&!parcels.includes('present'))return {name:'Sample adventure',bridge:true,bread:true,light:true,paint:true};
+  return {name:'Adventure '+slot,bridge:complete||delivery.keeper===true,bread:complete||parcels.includes('bread'),light:requests.includes('beacon'),paint:requests.includes('dragon')};
 }
 const home=homecoming();
 el('from').textContent=home.name+'  ·  Sunrise Quay';
@@ -23,16 +25,22 @@ function size(){
   ctx.setTransform(canvas.height/height,0,0,canvas.height/height,0,0);
 }
 size();addEventListener('resize',size);
+let inputMode='touch';
+function instruction(){
+  const key=inputMode==='pad'?' A':inputMode==='keyboard'?' Space':'';
+  return 'Hold'+key+' to climb · Catch the lights';
+}
 function show(mode){
   document.activeElement?.blur();
   scene=mode;rise=false;
   for(const id of ['cover','hud','rest','pause'])el(id).hidden=true;
   if(mode==='fly'){
+    el('hint').textContent=instruction();
     el('hud').hidden=el('pause').hidden=false;
   }else{
     el('rest').hidden=false;
     el('rest').querySelector('h2').textContent=mode==='pause'?'A little rest':'He flew!';
-    el('message').textContent=mode==='pause'?'Hold to climb. Let go to glide.':'“Did you see his wheels tuck in?” — Pip';
+    el('message').textContent=mode==='pause'?instruction()+'. Let go to glide.':'';
     el('again').textContent=mode==='pause'?'Resume':'Fly again';
   }
 }
@@ -216,11 +224,11 @@ const score=new Audio('two-roads.mp3');score.volume=.58;
 function syncSound(){
   el('audio').textContent=muted?'×':'♫';
   el('audio').setAttribute('aria-pressed',String(!muted));
-  if(muted||scene!=='fly'||audioPref.music===false)score.pause();
+  if(muted||scene!=='fly'||audioPref.music===false&&audioPref.sound!==false)score.pause();
   else score.play().catch(()=>{});
 }
 function tone(i){
-  if(!ac||muted||audioPref.sound===false)return;
+  if(!ac||muted||audioPref.sound===false&&audioPref.music!==false)return;
   const t=ac.currentTime,g=ac.createGain(),o=ac.createOscillator();
   o.frequency.value=440*2**([5,9,12,14,17,21,24][i%7]/12);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.115,t+.012);
@@ -236,7 +244,7 @@ function startTrip(){
   unlock();score.currentTime=0;notes.length=trail.length=0;distance=0;
   for(let i=0;i<35;i++){
     const a=2+i*.58;
-    notes.push({time:a,y:.49+.235*sin(i*.68)+.064*sin(i*1.37),caught:false});
+    notes.push({time:a,y:.53+.178*sin(i*.68)+.038*sin(i*1.37),caught:false});
   }
   takeOff();syncSound();
 }
@@ -252,22 +260,26 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId);rise=true;
 };
 canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>rise=false;
+addEventListener('pointerdown',()=>{inputMode='touch'},true);
 addEventListener('keydown',e=>{
+  inputMode='keyboard';
   if(e.key==='Escape'&&!e.repeat){scene==='pause'?play():pauseTrip();return}
   if(!['Space','ArrowUp','Enter'].includes(e.code)||e.target.matches('button:focus-visible')&&e.code!=='ArrowUp')return;
-  e.preventDefault();if(!e.repeat){play();rise=true}
+  e.preventDefault();if(!e.repeat){if(scene==='fly')rise=true;else play()}
 });
 addEventListener('keyup',e=>{if(['Space','ArrowUp','Enter'].includes(e.code))rise=false});
 addEventListener('blur',pauseTrip);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTrip()});
-let lastA=false,lastPause=false;
+let lastA=false,lastPause=false,waitForRelease=false;
 function gamepad(){
   const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);
   const a=!!pad?.buttons[0]?.pressed,pause=!!pad?.buttons[9]?.pressed;
-  if(a&&!lastA)play();
-  if(pause&&!lastPause)scene==='pause'?play():pauseTrip();
+  if(a||pause)inputMode='pad';
+  if(!a)waitForRelease=false;
+  if(a&&!lastA&&scene!=='fly'){waitForRelease=true;play()}
+  if(pause&&!lastPause){waitForRelease=a;scene==='pause'?play():pauseTrip()}
   lastA=a;lastPause=pause;
-  return a||pad?.axes[1]<-.3;
+  return (a&&!waitForRelease)||pad?.axes[1]<-.3;
 }
 function fireworks(x,y,n){
   for(let i=0;i<n;i++){
@@ -357,7 +369,7 @@ function constellation(){
 }
 
 function skyDragon(progress){
-  const k=Math.min(width/(portrait?590:1020),portrait?.94:1.25);
+  const k=Math.min(width/(portrait?590:1020),portrait?.88:1.12);
   local(width*(portrait?.53:.74),portrait?414:247,k,()=>{
     ctx.globalAlpha=progress;
     const outline='M-242 25 Q-143 83 -96 -19 Q-144 -50 -173 -137 Q-78 -146 0 -60 Q34 -103 98 -102 L119 -147 L137 -108 Q160 -100 165 -71 L210 -55 L188 -28 L118 -32 Q78 92 3 80 Q-24 110 -49 95 Q-191 132 -242 25Z';
