@@ -235,3 +235,7 @@ Meridian #67 shipped in 91f7b48. [Pages run 48923805291](https://github.com/hayd
 From a supplied six-Mark portfolio and starting pose, original-speed public touch and TV input redirected the actual bead, built a crossing and walked 63.94 and 65.00 controlled pixels while the same bead and fault remained active. Both recorded zero damage, mana expenditure, paid casts, hits, kills, knockouts or browser errors with both lights off. An initial touch attempt missed the approach tolerance before the knot and is excluded. The unchanged driver passed on retry. All ten passing captures were inspected. The later phone overlap with Quick Mix and outdated Spark wording remain under #68. These are browser checks, not a continuous family campaign.
 
 The December 12 review of the opening on phone and TV found competing cues over Pebble and the notice, plus empty action slots. The audio registry has a single common guardian arrangement. FAMILY-FINISH.md proposes a playable homecoming, distinctive music and a fresh-to-return review. These ideas still need play evidence.
+
+## Playable returns
+
+[Thimble’s First Flight](THIMBLE-FLIGHT.md) gives a separate example of a return that the player can steer. Local browser checks include real touch, controller-state input, a fresh keyboard launch and an unchanged partial save. The scene is a design experiment. It does not establish a campaign handoff, real hardware performance or family enjoyment.
