@@ -1,5 +1,7 @@
 # Patchling’s Quest
 
+**[Play The Sky Stitch](https://haydenwatkins.github.io/Nobodys-Quest/sky/)** · A standalone story. Ride the wind as Kitefox, bring three cloud lambs home and teach a wooden dragon to fly. Each play starts fresh.
+
 A family-built browser adventure about restoring living roads through
 form switching, mastery and borrowed talents. Originally inspired by
 *Nobody Saves the World*, it is developing its own cast and world; see

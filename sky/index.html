@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Patchling’s Quest · The Sky Stitch</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="sky.css?v=1">
+</head>
+<body>
+<canvas aria-label="Sunrise harbor and the floating meadows"></canvas>
+<main id="cover">
+  <div class="kicker">✦ &nbsp; PATCHLING’S QUEST &nbsp; ✦</div>
+  <h1>The Sky<br><em>Stitch</em></h1>
+  <button class="primary" id="start">Begin <span>➜</span></button>
+</main>
+<div id="hud" hidden>
+  <div id="count"></div><div id="task" aria-live="polite"></div>
+  <nav><button id="pause" aria-label="Pause"><i></i></button></nav>
+  <div id="steer"><button id="left" aria-label="Walk left">‹</button><button id="right" aria-label="Walk right">›</button></div>
+  <button id="lift" aria-label="Glide">Glide</button>
+</div>
+<section id="card" hidden>
+  <div class="kicker">✦ &nbsp; SUNRISE QUAY &nbsp; ✦</div>
+  <h2></h2><p></p><button class="primary" id="go"></button>
+</section>
+<button id="mute" aria-label="Sound">♫</button>
+<script src="journey.js?v=1"></script>
+<script src="../flight/illustration.js?v=1"></script>
+<script src="../flight/flight-path.js?v=1"></script>
+<script src="meadow.js?v=1"></script>
+<script src="music.js?v=1"></script>
+<script src="controls.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body></html>
