@@ -1,6 +1,6 @@
 # Meridian’s paired roads
 
-October19,2026. [Issue #67](https://github.com/haydenwatkins/Nobodys-Quest/issues/67). Implemented in isolation, not shipped. Queen #65 and Atlas #66 retain their separate publication gates.
+October19,2026. [Issue #67](https://github.com/haydenwatkins/Nobodys-Quest/issues/67). Published December 12. See the release evidence below.
 
 Meridian asks the player to give a moving danger one road and themselves another. Replace the eight-family attack sampler with one deliberate pair: Tess’s actual connected traveling bead and Atlas’s actual walking crack. Both lessons are guaranteed by the six World Marks required to reach this trial. Two useful learned consequences are enough; do not add every earlier guardian’s props to the screen.
 
@@ -57,3 +57,9 @@ The renewed local original-RAF touch and TV checks each redirected a real bead a
 ## December 12 regression checkpoint
 
 The resumed per-file regression passed 980 cases across 271 files. The initial pass found one outdated Worldwake expectation for Atlas. The corrected registry assertion passed independently. The resumed sweep retained 270 passing files after verifying the tracked dependency diff and unchanged source and test hashes. On recovery we checked all TAP logs against their records and reran Worldwake again. Merging the Atlas release into this branch changed only documentation. The six changed runtime files are frozen for comparison with Pages.
+
+## December 12 public verification
+
+Meridian #67 shipped in 91f7b48. [Pages run 48923805291](https://github.com/haydenwatkins/Nobodys-Quest/actions/runs/48923805291) succeeded, the build API reported a clean build, and all six changed public files matched the tested bytes. The resumed regression passed 980 cases in 271 files.
+
+From a supplied six-Mark portfolio and starting pose, original-speed public touch and TV input redirected the actual bead, built a crossing and walked 63.94 and 65.00 controlled pixels while the same bead and fault remained active. Both recorded zero damage, mana expenditure, paid casts, hits, kills, knockouts or browser errors with both lights off. An initial touch attempt missed the approach tolerance before the knot and is excluded. The unchanged driver passed on retry. All ten passing captures were inspected. The later phone overlap with Quick Mix and outdated Spark wording remain under #68. These are browser checks, not a continuous family campaign.

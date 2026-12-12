@@ -227,3 +227,11 @@ October20 Queen #65 is published and verified: gameplayfb79341/Pages39363369509/
 Atlas #66 shipped in 6abe71e. [Pages run 48923449858](https://github.com/haydenwatkins/Nobodys-Quest/actions/runs/48923449858) succeeded for that commit, the build API reported a clean build, and all six changed public files matched the tested bytes. The resumed regression passed 972 cases in 270 files. The restored results were checked against the TAP logs and source hashes, and Worldwake passed again.
 
 From a supplied five-Mark checkpoint, original-speed public touch and TV controller input rebuilt a stone and crossed the live fault (65.33 and 64.05 controlled pixels). Both runs recorded zero damage, mana expenditure, paid casts, hits, kills, knockouts or browser errors with both help lights off. All eight captures were inspected. Atlas hides Patchling on the far bank in both crossing views. The shared visibility fix has local evidence under #68 and is still pending publication. These are automated Chromium checks.
+
+## Meridian and the two roads
+
+Meridian #67 shipped in 91f7b48. [Pages run 48923805291](https://github.com/haydenwatkins/Nobodys-Quest/actions/runs/48923805291) succeeded, the build API reported a clean build, and all six changed public files matched the tested bytes. The resumed regression passed 980 cases in 271 files.
+
+From a supplied six-Mark portfolio and starting pose, original-speed public touch and TV input redirected the actual bead, built a crossing and walked 63.94 and 65.00 controlled pixels while the same bead and fault remained active. Both recorded zero damage, mana expenditure, paid casts, hits, kills, knockouts or browser errors with both lights off. An initial touch attempt missed the approach tolerance before the knot and is excluded. The unchanged driver passed on retry. All ten passing captures were inspected. The later phone overlap with Quick Mix and outdated Spark wording remain under #68. These are browser checks, not a continuous family campaign.
+
+The December 12 review of the opening on phone and TV found competing cues over Pebble and the notice, plus empty action slots. The audio registry has a single common guardian arrangement. FAMILY-FINISH.md proposes a playable homecoming, distinctive music and a fresh-to-return review. These ideas still need play evidence.
