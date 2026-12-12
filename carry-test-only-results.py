@@ -9,7 +9,7 @@ oldhead=m['head'];status=subprocess.check_output(['git','status','--porcelain=v1
 changedFiles=subprocess.check_output(['git','diff','--name-only',oldhead,head],cwd=root,text=True).splitlines()
 allowed={changed,'docs/ATLAS-REBUILT-GROUND.md','docs/MERIDIAN-PAIRED-ROADS.md','docs/BOSS-ROSTER-ACCEPTANCE.md','docs/CLOUD-ROADMAP.md','tools/check-meridian-roads-realtime.cjs','tools/review-guardian-court-edges.cjs'}
 assert changed in changedFiles and all(p in allowed for p in changedFiles),f'unexpected tracked dependency change: {changedFiles}'
-references=subprocess.run(['rg','-n','docs/|check-meridian-roads-realtime|review-guardian-court-edges|worldwake\\.test\\.js','tests','tools/lib'],cwd=root,text=True,capture_output=True)
+references=subprocess.run(['rg','-n',r'docs/|check-meridian-roads-realtime|review-guardian-court-edges|worldwake\.test\.js','tests','tools/lib','3d/tests'],cwd=root,text=True,capture_output=True)
 assert references.returncode==1,f'tests may depend on a changed auxiliary file: {references.stdout}'
 for p,h in m['sourceHashes'].items():
  actual=hashlib.sha256((root/p).read_bytes()).hexdigest()
