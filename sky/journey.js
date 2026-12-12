@@ -10,7 +10,7 @@ function journey(){
   const lambs=[{x:990,y:316},{x:1805,y:231},{x:2770,y:197}];
   const pins=[{x:1190,y:492,name:'Peach'},{x:2310,y:371,name:'Seashell'},{x:3020,y:142,name:'Crescent'}];
   const g={phase:'meadow',age:0,x:140,y:ground,vy:0,dir:1,t:0,form:'Patchling',flock:[],pins:[],flowers,platforms,lambs,treasures:pins,ground,
-    events:[],step,spread:false,walking:false};
+    events:[],step,canFly:false,spread:false,walking:false};
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
   let wasHeld=false;
   function enter(phase){
@@ -31,9 +31,10 @@ function journey(){
       if(g.age>=1.15)enter('spark');
     }else if(g.phase==='spark'){
       g.y=154+150*Math.min(g.age,1)**2;
+      if(g.canFly&&pressed)enter('flight');
+      g.canFly=g.age>=1;
     }else g.y=Math.min(304,g.y+dt*180);
     g.grounded=g.y===304;
-    if(g.phase==='spark'&&pressed)enter('flight');
   }
   function step(dt,dir,hold){
     g.t+=dt;g.age+=dt;

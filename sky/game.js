@@ -4,7 +4,7 @@ const home={bridge:true,bread:true,light:true,paint:true};
 const music=soundtrack(),followers=[];
 let game,paused=false,transform=0;
 const playing=()=>!paused&&(scene==='quest'||scene==='fly');
-const input=controls(play,togglePause,playing);
+const input=controls(play,togglePause,playing,toggleSound);
 function setText(id,value){
   if(el(id).textContent!==value)el(id).textContent=value;
 }
@@ -17,7 +17,7 @@ function show(){
   if(!card.hidden){
     card.querySelector('h2').textContent=paused?'A little rest':'All home!';
     const collection=game.pins.map(p=>p.name).join(' · ');
-    card.querySelector('p').textContent=paused?el('task').textContent:
+    card.querySelector('p').textContent=paused?(scene==='fly'?'Hold to climb. Let go to glide. Catch the lights!':el('task').textContent):
       '“He’s flying! My little Thimble!” — Pip\n✦ '+stars+' / 35     ♡ '+game.pins.length+' / 3 brooches'+(collection?'\n'+collection:'');
     setText('go',paused?'Resume':'Play again');
   }
@@ -42,14 +42,15 @@ addEventListener('blur',rest);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)rest()});
 el('start').onclick=el('go').onclick=play;
 el('pause').onclick=togglePause;
-el('mute').onclick=()=>{
+el('mute').onclick=toggleSound;
+function toggleSound(){
   const muted=music.toggle(playing());
   setText('mute',muted?'×':'♫');el('mute').setAttribute('aria-pressed',String(!muted));
 };
 function guide(mode){
   const g=game,flying=scene==='fly',walk=g.phase==='meadow';
   const key=mode==='keyboard'?'Space':mode==='pad'?'A':'';
-  const action={meadow:'Glide',tickle:'Tickle',sniff:'Hold',sneeze:'Hold',soar:'Whee!',spark:'Fly',flight:'Climb'}[g.phase];
+  const action={meadow:'Glide',tickle:'Tickle',sniff:'Hold',sneeze:'Hold',soar:'Whee!',spark:g.canFly?'Fly':'✦',flight:'Climb'}[g.phase];
   el('steer').hidden=!walk;
   el('lift').hidden=g.form==='Patchling';
   setText('lift',action);
@@ -64,6 +65,7 @@ function guide(mode){
     else if(transform>0)text='Kitefox! Hold '+(key||action)+' →';
     else text='Hold '+(key||action)+(g.flock.length<3?' to find the lambs →':' to reach Nimbus →');
   }else if(g.phase==='tickle')text=(key?'Press '+key+' to tickle':'Tickle')+' his nose!';
+  else if(g.phase==='spark'&&!g.canFly)text='Wake up, Thimble!';
   else if(g.phase==='spark')text='The spark! '+(key?'Press '+key:'Tap Fly')+' to fly home';
   else if(g.phase==='soar')text='Up we go!';
   else text='Hold '+(key||'the button')+' to ride the sneeze!';
@@ -89,18 +91,17 @@ function quest(dt,keys){
   }
 }
 // Each pin leaves its own trail of thread behind the dragon.
-function stitchTrail(){
+function stitchTrail(dragonX,dragonY,scale){
   const fade=ease((elapsed-1.45)/.6)*(1-ease((elapsed-21)/.95));
   if(!fade)return;
   const colors={Peach:'#ff9972',Seashell:'#7cfce4',Crescent:'#ffda68'};
-  const scale=Math.min(width/1600,.45);
-  const start=width*.28-155*scale;
+  const start=dragonX-155*scale;
   for(const [i,p] of game.pins.entries()){
     const color=colors[p.name];
     const offset=28*(i-(game.pins.length-1)*.5);
     for(let j=0;j<21;j++){
       const u=(j/21+clock*.44)%1;
-      const y=altitude*720+u*offset+sin(u*8-clock*4)*17-8;
+      const y=dragonY+u*offset+sin(u*8-clock*4)*17-8;
       sparkle(start*(1-u),y,fade*(1-u*.7)*.8,color);
     }
   }
@@ -132,7 +133,7 @@ function frame(now){
   ctx.lineJoin=ctx.lineCap='round';
   if(scene==='cover')coverArt();
   else if(scene==='quest')drawMeadow();
-  else{paintFlight();stitchTrail();homecomingArt()}
+  else{paintFlight(stitchTrail);homecomingArt()}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -59,3 +59,18 @@ test('the return sign leads far enough back to ride the whole updraft',()=>{
   move(g,21,1,true);
   assert.equal(g.phase,'tickle');
 });
+test('pressing on the very last frame of the sneeze cannot skip the spark',()=>{
+  const g=journey();move(g,21,1,true);move(g,.3);move(g,1.9,0,true);
+  assert.equal(g.phase,'soar');
+  while(g.age+1/60<1.15)g.step(1/60,0,false);
+  g.step(1/60,0,true);
+  assert.equal(g.phase,'spark');
+  move(g,1,0,true);assert.equal(g.phase,'spark');
+  move(g,.1);move(g,.1,0,true);assert.equal(g.phase,'flight');
+});
+test('a quick second press leaves time for the spark to reach Thimble',()=>{
+  const g=journey();move(g,21,1,true);move(g,.3);move(g,3,0,true);
+  assert.equal(g.phase,'spark');move(g,.1);move(g,.1,0,true);
+  assert.equal(g.phase,'spark');
+  move(g,1.2);move(g,.1,0,true);assert.equal(g.phase,'flight');
+});

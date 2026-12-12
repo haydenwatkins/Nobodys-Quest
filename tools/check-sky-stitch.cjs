@@ -21,12 +21,12 @@ async function run(browser,mode){
     if(tv||controller){
       await page.evaluate(({ids,tv})=>{
         const a=[ids.includes('right')?1:ids.includes('left')?-1:0,0,0,0],b=Array(16).fill(0);
-        b[0]=+ids.includes('lift');b[9]=+ids.includes('pause');
+        b[3]=+ids.includes('mute');b[0]=+ids.includes('lift');b[9]=+ids.includes('pause');
         if(tv)window.__nqTvPad(JSON.stringify({t:'s',a,b}));
         else{window.pad.axes=a;window.pad.buttons=b.map(v=>({pressed:!!v}))}
       },{ids,tv});
     }else if(keyboard){
-      const keys=ids.map(id=>({right:'ArrowRight',lift:'Space',pause:'Escape'})[id]);
+      const keys=ids.map(id=>({right:'ArrowRight',lift:'Space',mute:'KeyM',pause:'Escape'})[id]);
       for(const key of oldKeys)if(!keys.includes(key))await page.keyboard.up(key);
       for(const key of keys)if(!oldKeys.includes(key))await page.keyboard.down(key);
       oldKeys=keys;
@@ -45,7 +45,7 @@ async function run(browser,mode){
   }
   async function tap(id){
     if(touch)await page.locator('#'+id).tap();
-    else {await hold(id==='pause'?'pause':'lift');await hold()}
+    else {await hold(['pause','mute'].includes(id)?id:'lift');await hold()}
   }
   const response=await page.goto(url);
   assert.equal(response.status(),200);
@@ -55,6 +55,10 @@ async function run(browser,mode){
   if(tv)await page.evaluate(()=>window.__nqTvPad(JSON.stringify({t:'c',id:'TV'})));
   await shot('00-cover');await tap('start');await cue(/feather/i);
   await shot('01-pip');
+  for(const state of ['false','true']){
+    await tap('mute');
+    assert.equal(await page.locator('#mute').getAttribute('aria-pressed'),state);
+  }
   await tap('pause');await page.locator('#go').waitFor();await shot('02-rest');
   await tap('go');await cue(/feather/i);
   await hold('right');await cue(/Kitefox/);await hold('right','lift');await shot('03-coat');
@@ -73,7 +77,11 @@ async function run(browser,mode){
   if(!tablet){
     for(let i=0;i<6;i++){await hold();await wait(1230);await hold('lift');await wait(760)}
   }
-  if(!tablet)await hold();
+  if(!tablet){
+    await hold();await tap('pause');await page.locator('#go').waitFor();
+    assert.match(await page.locator('#card p').innerText(),/Let go to glide/);
+    await shot('12-rest');await tap('go');
+  }
   await page.locator('#go').waitFor({timeout:60000});if(tablet)await hold();await shot('13-home');
   const result=await page.locator('#card p').innerText();
   assert.match(result,/Thimble/);
@@ -85,7 +93,10 @@ async function run(browser,mode){
   await page.close();
 }
 (async()=>{
+ const modes=['phone','tv','tablet','keyboard','pad'];
+ const selected=process.argv.slice(4);
+ for(const mode of selected)assert.ok(modes.includes(mode),'Unknown mode '+mode);
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
- try{for(const m of (process.argv.slice(4).length?process.argv.slice(4):['phone','tv','tablet','keyboard','pad']))await run(browser,m)}
+ try{for(const m of selected.length?selected:modes)await run(browser,m)}
  finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -37,3 +37,5 @@ i{display:inline-block;height:.77em;width:.3em;box-sizing:content-box;border-inl
  #task{top:calc(22px + clamp(44px,7vmin,64px));max-width:96vw}
  .kicker{font-size:clamp(10px,2.4vw,18px)}
 }
+
+.pad #mute::after{content:'Y';position:absolute;right:0;bottom:-.5em;border-radius:50%;background:#ffe088;color:#28133e;width:1.45em;line-height:1.45;font-size:.6em}

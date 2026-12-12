@@ -1,7 +1,7 @@
 'use strict';
-function controls(play,pause,playing){
+function controls(play,pause,playing,mute){
   const down=new Map();
-  let tapped=false,mode='touch',tv=null,prevA=false,prevPause=false;
+  let tapped=false,mode='touch',tv=null,prevA=false,prevPause=false,prevMute=false;
   function select(next){
     if(mode===next)return;
     mode=next;
@@ -19,6 +19,7 @@ function controls(play,pause,playing){
   const mapping={ArrowLeft:'left',ArrowRight:'right',Space:'action',ArrowUp:'action',Enter:'action'};
   addEventListener('keydown',e=>{
     select('keyboard');
+    if(e.code==='KeyM'){if(!e.repeat)mute();return}
     if(e.code==='Escape'){if(!e.repeat)pause();return}
     const key=mapping[e.code];
     if(!key||e.target.matches?.('button:focus-visible')&&['Space','Enter'].includes(e.code))return;
@@ -49,7 +50,10 @@ function controls(play,pause,playing){
     const axis=tv?tv.a[0]:pad?.axes[0];
     const a=button(0)||button(12)||(tv?tv.a[1]:pad?.axes[1])<-.3;
     const start=button(9),left=button(14)||axis<-.3,right=button(15)||axis>.3;
-    if(a||start||left||right)select('pad');
+    const y=button(3);
+    if(a||start||left||right||y)select('pad');
+    if(y&&!prevMute)mute();
+    prevMute=y;
     if(start&&!prevPause)pause();
     else if(a&&!prevA){
       if(playing())down.set('pad','action');else play();

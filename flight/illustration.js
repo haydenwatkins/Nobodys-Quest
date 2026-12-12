@@ -240,7 +240,7 @@ function skyDragon(progress){
     }
   });
 }
-function paintFlight(){
+function paintFlight(drawTrail){
   ctx.lineJoin=ctx.lineCap='round';
   const title=scene==='cover',finish=ease((elapsed-22)/2),launch=title?0:ease(elapsed/1.45);
   coast(distance,finish);flyby();constellation();
@@ -262,5 +262,6 @@ function paintFlight(){
     const j=i/30;
     sparkle(x-(151+j*220)*scale,y+scale*(Math.sin(i*.32+clock*5)*24-14),scale*(1-j)*(.38+seed(i)*.9),i%3?cream:'#65fce2');
   }
+  if(drawTrail)drawTrail(x,y,scale);
   local(x,y,scale,()=>dragon(clock,!title),finish?0:title?-.12:vy*.49);
 }
