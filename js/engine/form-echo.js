@@ -85,7 +85,17 @@
 
   G.leaveReadyFormEchoAt = function (x, y, source) {
     if (!G.state || !G.state.player || !G.state.mapId) return false;
-    if (G.state.quietFormVictory) { G.state.quietFormVictory = false; return false; }
+    if (source !== "legacy" && source !== "promise") {
+      // Keep an active guardian battle and its uncollected physical trophy clear
+      // of unrelated optional calling echoes so the guardian's own earned form
+      // claims the single discovery slot right when the trophy/Mark is picked up.
+      if ((G.state.enemies || []).some((e) => !e.dead && e.def && e.def.miniboss && e.bossEngaged)) return false;
+      if (G.groundRewardsHere && G.groundRewardsHere().some((r) => r.source === "guardian")) return false;
+    }
+    if (G.state.quietFormVictory) {
+      G.state.quietFormVictory = false;
+      if (source !== "victory" || G.state.quietFormEchoTime === G.state.time) return false;
+    }
     if (G.state.quietFormEchoTime === G.state.time) return false;
     if ((G.formDiscoveryAllowed && !G.formDiscoveryAllowed()) || echoes().length) return false;
     const formId = G.readyFormsWithoutEcho()[0];

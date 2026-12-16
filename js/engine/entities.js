@@ -1823,10 +1823,30 @@ G.drawEnemy = function (ctx, e) {
     ctx.fillRect(Math.round(e.x - width / 2 + 1), Math.round(e.y - e.def.size - 10), Math.max(0, Math.round((width - 2) * e.hp / Math.max(1, e.def.hp))), 2);
   }
 
+  const bossOccludesPlayer =
+    e.def.miniboss &&
+    !e.dead &&
+    G.state &&
+    G.state.player &&
+    (() => {
+      const p = G.state.player;
+      const m = G.spriteMetrics ? G.spriteMetrics(e.def.sprite) : { w: e.def.size, h: e.def.size };
+      const hw = (m.w * spriteScale) / 2 + 6;
+      const hh = m.h * spriteScale + 2;
+      return p.y < e.y && p.y > e.y - hh && Math.abs(p.x - e.x) < hw;
+    })();
+
   if (e.flash > 0) {
     // white flash when hurt — redraw sprite silhouette in white
     ctx.save();
+    if (bossOccludesPlayer) ctx.globalAlpha *= 0.42;
     ctx.filter = "brightness(3) grayscale(1)";
+    G.drawSprite(ctx, e.def.sprite, frame, drawX, drawY, e.dir.x < 0, spriteScale);
+    ctx.restore();
+  } else if (bossOccludesPlayer) {
+    // Preserve physical y-order depth while keeping Patchling's feet and worn body visible behind tall bosses.
+    ctx.save();
+    ctx.globalAlpha *= 0.42;
     G.drawSprite(ctx, e.def.sprite, frame, drawX, drawY, e.dir.x < 0, spriteScale);
     ctx.restore();
   } else {

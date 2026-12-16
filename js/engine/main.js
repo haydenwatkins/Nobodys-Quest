@@ -71,6 +71,12 @@
     if (roomyDesktop && scale > 1) scale = Math.floor(scale);
     canvas.style.width = G.W * scale + "px";
     canvas.style.height = G.H * scale + "px";
+    // Map and pause sit above the HUD. Measure safe-area offsets only on resize.
+    if (G.input.isTouch) {
+      const map = document.getElementById("btn-map").getBoundingClientRect();
+      const view = canvas.getBoundingClientRect();
+      G.touchHudTop = map.left < view.right ? Math.ceil((map.bottom - view.top) / scale) + 2 : 0;
+    }
     G.ui.resizeOverlay(); // keep the sharp text layer aligned on top
   }
   window.addEventListener("resize", resize);
@@ -274,6 +280,7 @@
   const startMap = requestedTestMap && G.maps[requestedTestMap]
     ? requestedTestMap
     : savedMap;
+  G._booting = true;
   G.world.load(startMap);
   if (requestedTestMap) {
     const trialBoss = G.state.enemies.find((enemy) => enemy.def.miniboss);
@@ -324,6 +331,7 @@
   G.refreshIncidents(true); // restores or creates the three action-driven map situations
   G.tutorial.init(save);
   G.resumeManyfoldExpedition();
+  G._booting = false;
   if (localBuilder) G.beginStorySession(save);
   else {
     G.events.on('saveSlotReady', ({save: chosenSave})=>G.beginStorySession(chosenSave));
@@ -487,6 +495,22 @@
     const cameraSnap = G.hdPilot ? (value) => Math.round(value * 2) / 2 : Math.round;
     let camX = cameraSnap(G.util.clamp(p.x - G.W / 2, 0, maxX));
     let camY = cameraSnap(G.util.clamp(p.y - G.H / 2 - 4, 0, maxY));
+    if (G.input && G.input.isTouch && maxX > 0) {
+      const engagedBoss = s.enemies.find((e) => e.def.miniboss && e.bossEngaged && !e.dead);
+      if (engagedBoss) {
+        const m = engagedBoss.def.sprite && G.spriteMetrics ? G.spriteMetrics(engagedBoss.def.sprite) : { w: engagedBoss.def.size || 20, h: engagedBoss.def.size || 20 };
+        const scale = engagedBoss.def.boss?.spriteScale || 1;
+        const bossRight = engagedBoss.x + (m.w * scale) / 2 + 4;
+        const bossScreenY = engagedBoss.y - camY;
+        const touchSafeRight = G.W - 64;
+        if (bossRight - camX > touchSafeRight && bossScreenY > G.H - 110) {
+          const maxShiftForPlayer = Math.max(0, p.x - 68 - camX);
+          const neededShift = bossRight - (camX + touchSafeRight);
+          camX = cameraSnap(G.util.clamp(camX + Math.min(neededShift, maxShiftForPlayer), 0, maxX));
+        }
+      }
+    }
+    G.lastCam = { x: camX, y: camY };
     camX += Math.round(s.cameraKickX);
     camY += Math.round(s.cameraKickY);
     if (s.shake > 0) {

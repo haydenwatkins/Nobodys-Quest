@@ -110,7 +110,7 @@ G.activeSaveSlot = (() => {
 G.saveSlotScreenOpen = false;
 
 G.saveGame = function () {
-  if (!G.state) return;
+  if (!G.state || G._booting) return;
   const s = G.state;
   try {
     localStorage.setItem(slotKey(G.activeSaveSlot), JSON.stringify({
