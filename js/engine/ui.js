@@ -793,13 +793,55 @@ G.ui = (() => {
     }
   }
 
-  function drawBossBar(c) {
+  function bossBarBlocked(cam, boss, x, y, w, h) {
+    if (!cam) return false;
+    if (coversTraveller(cam, x, y, w, h)) return true;
+    const m = boss.def.sprite && G.spriteMetrics ? G.spriteMetrics(boss.def.sprite) : { w: boss.def.size || 20, h: boss.def.size || 20 };
+    const scale = boss.def.boss?.spriteScale || 1;
+    const bx = boss.x + (boss.hitKickX || 0) - cam.x;
+    const by = boss.y + (boss.hitKickY || 0) - cam.y;
+    const bHalf = (m.w * scale) / 2 + 4;
+    const bTop = by - m.h * scale - 12;
+    if (x < bx + bHalf && x + w > bx - bHalf && y < by + 3 && y + h > bTop) return true;
+    for (const e of G.state.enemies || []) {
+      if (e.dead || (!e.custardPie && !e.foldroadPaper && !e.guardianProp)) continue;
+      const ex = e.x - cam.x, ey = e.y - cam.y;
+      if (x < ex + 14 && x + w > ex - 14 && y < ey + 4 && y + h > ey - 22) return true;
+    }
+    for (const f of G.fx || []) {
+      if (f.kind !== "num") continue;
+      const fx = f.x - cam.x, fy = f.y - cam.y;
+      if (x < fx + 22 && x + w > fx - 22 && y < fy + 10 && y + h > fy - 2) return true;
+    }
+    for (const hz of G.state.bossHazards || []) {
+      if (hz.cancelled || hz.owner !== boss) continue;
+      if (hz.kind === "pieRain") {
+        const hx = hz.x - cam.x, hy = hz.y - cam.y, r = hz.radius || 17;
+        if (x < hx + r && x + w > hx - r && y < hy + r && y + h > hy - r) return true;
+      }
+      if (hz.kind === "foldCut") {
+        const hx = hz.x - cam.x, hy = hz.y - cam.y, span = (hz.length || 120) / 2;
+        if (x < hx + span && x + w > hx - span && y < hy + 16 && y + h > hy - 16) return true;
+      }
+    }
+    return false;
+  }
+
+  function bossBarDockY(cam, boss) {
+    const w = 150, h = 17, x = Math.round((G.W - w) / 2);
+    if (!cam || !bossBarBlocked(cam, boss, x, 4, w, h)) return 4;
+    const bottomY = G.H - h - 4;
+    return bottomY;
+  }
+
+  function drawBossBar(c, cam) {
     const boss = G.state.enemies.find((enemy) => enemy.def.miniboss && enemy.bossEngaged && !enemy.dead);
     if (!boss) return false;
     const w = 150;
     const x = Math.round((G.W - w) / 2);
-    const y = 4;
+    const y = bossBarDockY(cam, boss);
     bossHeaderBounds = { x, y, w, h: 17 };
+    G.bossHeaderBounds = bossHeaderBounds;
     const color = (boss.def.boss && boss.def.boss.color) || "#ffcd75";
     const phaseLabel = ["I", "II", "III"][boss.bossPhase - 1] || String(boss.bossPhase);
     const round = G.state.gauntletRun
@@ -844,6 +886,7 @@ G.ui = (() => {
     rewardCue = null;
     feedbackBounds = [];
     bossHeaderBounds = wardHintBounds = starBounds = null;
+    G.bossHeaderBounds = null;
     G.openingPromptBounds = null;
     let fieldFeedback = [];
     c.textBaseline = "top";
@@ -851,24 +894,39 @@ G.ui = (() => {
     const p = G.state.player;
     const form = G.playerForm();
 
-    /* floating damage numbers (world things, drawn sharp up here) */
-    c.font = `800 6.5px ${FONT_HEAD}`;
-    for (const f of G.fx) {
-      if (f.kind !== "num") continue;
-      c.globalAlpha = Math.max(0, 1 - f.t / f.dur);
-      const sx = f.x - cam.x - c.measureText(f.text).width / 2;
-      const sy = f.y - cam.y;
-      c.fillStyle = "#1a1c2c";
-      c.fillText(f.text, sx + 0.7, sy + 0.7);
-      c.fillStyle = f.color;
-      c.fillText(f.text, sx, sy);
-      c.globalAlpha = 1;
-    }
+    const drawFloatingNums = () => {
+      c.font = `800 6.5px ${FONT_HEAD}`;
+      for (const f of G.fx) {
+        if (f.kind !== "num") continue;
+        c.globalAlpha = Math.max(0, 1 - f.t / f.dur);
+        const tw = c.measureText(f.text).width;
+        const sx = G.util.clamp(f.x - cam.x - tw / 2, 2, G.W - tw - 2);
+        let sy = Math.max(2, f.y - cam.y);
+        if (
+          bossHeaderBounds &&
+          sx < bossHeaderBounds.x + bossHeaderBounds.w + 2 &&
+          sx + tw + 2 > bossHeaderBounds.x &&
+          sy < bossHeaderBounds.y + bossHeaderBounds.h + 1 &&
+          sy + 8 > bossHeaderBounds.y
+        ) {
+          sy = bossHeaderBounds.y < G.H / 2
+            ? bossHeaderBounds.y + bossHeaderBounds.h + 2
+            : Math.max(2, bossHeaderBounds.y - 10);
+        }
+        c.fillStyle = "#1a1c2c";
+        c.fillText(f.text, sx + 0.7, sy + 0.7);
+        c.fillStyle = f.color;
+        c.fillText(f.text, sx, sy);
+        c.globalAlpha = 1;
+      }
+    };
 
     const openingHud = G.drawOpeningHud && G.drawOpeningHud(c, cam);
     if (openingHud) {
       statusBounds = openingHud.status || null;
       bossHeaderBounds = openingHud.boss || null;
+      G.bossHeaderBounds = bossHeaderBounds;
+      drawFloatingNums();
     }
     if (!openingHud) {
     const maxH = G.playerMaxHearts();
@@ -943,7 +1001,8 @@ G.ui = (() => {
     c.restore();
 
     const entranceFocus = G.world && G.world.nearPortal && G.world.nearPortal(56);
-    const bossBarShown = drawBossBar(c);
+    const bossBarShown = drawBossBar(c, cam);
+    drawFloatingNums();
     if (!G.state.bossCutscene) drawWardHint(c, cam);
     const encounterFocus = bossBarShown || (G.state.mapId === "emberRidge" && G.ridgeSurvey && G.ridgeSurvey().active);
     /* Reserve and paint the earned-star counter before optional field cards. */
@@ -951,10 +1010,10 @@ G.ui = (() => {
     const starTxt = `⭐${G.state.stars}`;
     const sw = c.measureText(starTxt).width + 6;
     c.fillStyle = "rgba(26,28,44,0.65)";
-    starBounds = { x: G.W - sw - 4, y: 5, w: sw, h: 11 };
+    starBounds = { x: G.W - sw - 4, y: Math.max(5, G.touchHudTop || 0), w: sw, h: 11 };
     c.fillRect(starBounds.x, starBounds.y, sw, 11);
     c.fillStyle = "#ffcd75";
-    c.fillText(starTxt, G.W - sw - 1, 8);
+    c.fillText(starTxt, starBounds.x + 3, starBounds.y + 3);
 
     // Reserve the stable world prompt before optional cards and notices choose
     // their docks. An actor-aware prompt can sit well above the bottom edge.
@@ -1651,11 +1710,11 @@ G.ui = (() => {
       ${deliveryHandoff ? `<article class="journey-road"><strong>☀ The Long Way Home · Complete</strong><p>Your parcels reached Sunrise. Keep building your town, try a Manyfold crossing, or follow the next adventure above. The west road connects the quay, bridge, lanterns, Orchard Road and Greenfield.</p><button data-menu-route="town">Small promises · visit your neighbours</button></article>` : ""}
       ${glasswater?`<article class="journey-road"><span class="eyebrow">THE TRUE MERIDIAN</span><h3>${glasswater.aligned?"A road beneath the reflection":"The blind sundial"}</h3><p>${glasswater.aligned?`The central shelf has opened into a straight southern road. ${G.hasWorldMark("light")?"Your Lantern Mark opens Titan Grave's southern gate.":"The Lantern Mark is still required at Titan Grave's gate."}`:glasswater.prism?"Bring the Glasswater Prism to the sundial north of the crossroads to reveal the middle road.":"Search the eastern shelf for the Glasswater Prism. The sundial north of the crossroads has a socket waiting for it."}</p><p>${glasswater.aligned?"Rest at the southwest caravan fire."+(glasswater.pending?" Your Meridian Keepsake waits beside the sundial; collect it for 6 town spirit.":""):"The eastern loop reaches the southern gate even before the shortcut opens. Rest at the southwest caravan fire."}</p></article>`:""}
       ${shattercoast?`<article class="journey-road"><span class="eyebrow">THE TIDEGLASS CHRONICLE</span><h3>${shattercoast.complete?"Four answers, one shore":"What the guardians left behind"}</h3><p>${shattercoast.gathered}/4 coastal keepsakes gathered. ${shattercoast.complete?(shattercoast.pending?"Your Tideglass Chronicle waits beside the cairn; collect it for 1 star and 8 town spirit.":"The tideglass cairn north of the coliseum remembers their lessons."):`Visit the four trial roads and bring their keepsakes to the tideglass cairn just northeast of the coliseum. ${shattercoast.missing.length?`Still waiting: ${escapeHtml(shattercoast.missing.join(", "))}.`:"All four are ready."}`}</p><p>The north road continues to Frostbell. The four approach plaques name each guardian's ward and safe answer.</p></article>`:""}
-      ${G.state.mapId==="frostbellTundra"?`<article class="journey-road"><span class="eyebrow">THE FROZEN BELFRY</span><h3>${G.hasWorldMark("echo")?"Bongle's note holds the ice":"Listen for the second note"}</h3><p>${G.hasWorldMark("echo")?"Resonant ice now joins the north shore of both southern lakes to the lower causeway. Follow the golden chimes for a quicker route between the caravan side, the eastern road, and the Frostbell Chime.":"The southern arrival road meets the east road to Stormspine. Bell arches mark broad lake crossings; the southern causeway leads to a Frostbell Chime."} Rest at the western caravan fire.</p>${G.hasWorldMark("echo")?"":`<p>Bongle waits northeast. Light attacks break his ward. Step off each set of bright strips and watch for a second note crossing the first. His pause after the echo is your opening.</p>`}${G.hasWorldMark("echo")?`<p>Bongle's Clapper returns an extra mana when a chain connects three foes, but paid area arts cost 1 more. His Clear Echo Mark helps the chain reach its next voice.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="clapper">Weigh Bongle's gift</button>`:""}</article>`:""}
-      ${G.state.mapId==="stormspinePeaks"?`<article class="journey-road"><span class="eyebrow">THE LANTERN PASSES</span><h3>${G.hasWorldMark("light")?"Mallow lights the long way home":"A promise in every light"}</h3><p>${G.hasWorldMark("light")?"The brass lamps now shine and two golden cuts run through the southern ridges. Take them between the high road and lower Stormglass trail.":"Follow the unlit lanterns along the southern trail for Stormglass, or take the northern pass to Mallow's summit."} The western camp restores your strength. The eastern road to Titan Grave requires Bongle's Echo Mark.</p>${G.hasWorldMark("light")?"":`<p>Dark attacks break Mallow's ward. Move inside the bright circle when it appears; step into unlit strips during the storm grid. Answer with your strongest arts after the field fades.</p>`}${G.hasWorldMark("light")?`<p>Mallow's Ember lets a paid area cast snuff one nearby hostile shot, but chain arts cost 1 more mana. His Lantern Circle Mark still widens the area itself.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="ember">Weigh Mallow's gift</button>`:""}</article>`:""}
-      ${G.state.mapId==="titanGrave"?`<article class="journey-road"><span class="eyebrow">THE WORLDBEARER'S ROAD</span><h3>${G.hasWorldMark("heart")?"The last road leads home":"A heartbeat beneath the stone"}</h3><p>${G.hasWorldMark("heart")?"The heartlit arch at the southern edge returns to Greenfield beside the Final Firmament. Walk through when you are ready to prepare for the last exam; the road works both ways.":"The Last Worldbearer waits in the northeast heart chamber. Five memorials along the southern pilgrim road remember the guardians already freed."} The western caravan fire restores you; the northern spine returns to Glasswater.</p>${G.hasWorldMark("heart")?"":`<p>Blunt attacks break his ward. Leave the marked fields and walk to the refuge his gusts reveal, then answer during the quiet after each attack.</p>`}${G.hasWorldMark("heart")?`<p>Atlas's Lodestone adds a ward point to matching melee and area hits, but dash arts recover 25% later. His Worldheart Mark still strengthens their shove.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="lodestone">Weigh Atlas's gift</button>`:""}</article>`:""}
-      ${G.state.mapId==="rootdeepHollow"?`<article class="journey-road"><span class="eyebrow">THE SILVER ROADS</span><h3>${G.hasWorldMark("thread")?"Tess stitches the hollow together":"Every chamber has a thread"}</h3><p>${G.hasWorldMark("thread")?"Woven passages cross both lower root walls. Follow the pale threads for a quicker return toward the eastern road and southern silk cache.":"Wide gaps join the root chambers. The northeast loom belongs to Tess; follow the southern road for Rootdeep Silk."} The southwest caravan fire remains a safe place to recover.</p><p>${glasswaterProgress?.aligned?"The eastern exit returns to Glasswater's awakened sundial.":glasswaterProgress?.prism?"The eastern exit leads to Glasswater; bring its Prism to the sundial north of the crossroads.":"The eastern exit offers an optional Glasswater detour: find the Prism and awaken its sundial shortcut."} ${G.hasWorldMark("light")?"Your Lantern Mark opens its southern Titan gate.":"Its southern Titan gate opens after the Lantern Mark."}</p>${G.hasWorldMark("thread")?"":`<p>Dark attacks break Tess's ward. Stay inside her tether circle, step into the gaps of her web grid, and counterattack after the threads settle.</p>`}${G.hasWorldMark("thread")?`<p>Tess's Spindle connects one more foe in a chain, while projectile arts recover 25% later. Her Silver Thread Mark still adds a ricochet to projectiles.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="spindle">Weigh Tess's gift</button>`:""}</article>`:""}
-      ${G.state.mapId==="hangingGardens"?`<article class="journey-road"><span class="eyebrow">THE MASON'S TERRACES</span><h3>${G.hasWorldMark("stone")?"The Mason's roads rise again":"Gardens held in patient hands"}</h3><p>${G.hasWorldMark("stone")?"Stone steps now cross both western channels near the caravan side. They make a direct return between the upper terrace, middle road, and southern promenade.":"Broad bridges cross the two channels. The northern terrace leads to the Old Mason; the southern promenade holds the Garden Keystone."} Rest at the southwest caravan fire.</p>${G.hasWorldMark("stone")?"":`<p>Blunt attacks break the Mason's ward. Stand in the gaps of his fault grid or inside his marked ring, then strike while he recovers.</p>`}${G.hasWorldMark("stone")?`<p>Mason's Plumbline lengthens the guard after a melee hit, but dash arts cost 1 more mana. His Patient Stone Mark widens the swing that earns it.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="plumbline">Weigh the Mason's gift</button>`:""}</article>`:""}
+      ${G.state.mapId==="frostbellTundra"?`<article class="journey-road"><span class="eyebrow">THE FROZEN BELFRY</span><h3>${G.hasWorldMark("echo")?"Bongle's note holds the ice":"Listen for the second note"}</h3><p>${G.hasWorldMark("echo")?"Resonant ice now joins the north shore of both southern lakes to the lower causeway. Follow the golden chimes for a quicker route between the caravan side, the eastern road, and the Frostbell Chime.":"The southern arrival road meets the east road to Stormspine. Bell arches mark broad lake crossings; the southern causeway leads to a Frostbell Chime."} Rest at the western caravan fire.</p>${G.hasWorldMark("echo")?"":`<p>Bongle waits northeast. Light attacks break his ward. Watch each filling bell rim and strike a chosen echo to rest it, then walk through its quiet space while his main note rings.</p>`}${G.hasWorldMark("echo")?`<p>Bongle's Clapper returns an extra mana when a chain connects three foes, but paid area arts cost 1 more. His Clear Echo Mark helps the chain reach its next voice.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="clapper">Weigh Bongle's gift</button>`:""}</article>`:""}
+      ${G.state.mapId==="stormspinePeaks"?`<article class="journey-road"><span class="eyebrow">THE LANTERN PASSES</span><h3>${G.hasWorldMark("light")?"Mallow lights the long way home":"A promise in every light"}</h3><p>${G.hasWorldMark("light")?"The brass lamps now shine and two golden cuts run through the southern ridges. Take them between the high road and lower Stormglass trail.":"Follow the unlit lanterns along the southern trail for Stormglass, or take the northern pass to Mallow's summit."} The western camp restores your strength. The eastern road to Titan Grave requires Bongle's Echo Mark.</p>${G.hasWorldMark("light")?"":`<p>Dark attacks break Mallow's ward. Strike a lantern destination to send its warm circle across the storm lanes, then walk with the light or step around each bolt.</p>`}${G.hasWorldMark("light")?`<p>Mallow's Ember lets a paid area cast snuff one nearby hostile shot, but chain arts cost 1 more mana. His Lantern Circle Mark still widens the area itself.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="ember">Weigh Mallow's gift</button>`:""}</article>`:""}
+      ${G.state.mapId==="titanGrave"?`<article class="journey-road"><span class="eyebrow">THE WORLDBEARER'S ROAD</span><h3>${G.hasWorldMark("heart")?"The last road leads home":"A heartbeat beneath the stone"}</h3><p>${G.hasWorldMark("heart")?"The heartlit arch at the southern edge returns to Greenfield beside the Final Firmament. Walk through when you are ready to prepare for the last exam; the road works both ways.":"The Last Worldbearer waits in the northeast heart chamber. Five memorials along the southern pilgrim road remember the guardians already freed."} The western caravan fire restores you; the northern spine returns to Glasswater.</p>${G.hasWorldMark("heart")?"":`<p>Blunt attacks break his ward. Strike a loose bridge stone to rebuild a crossing over his fault, or walk around its end, and step clear of his falling weight.</p>`}${G.hasWorldMark("heart")?`<p>Atlas's Lodestone adds a ward point to matching melee and area hits, but dash arts recover 25% later. His Worldheart Mark still strengthens their shove.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="lodestone">Weigh Atlas's gift</button>`:""}</article>`:""}
+      ${G.state.mapId==="rootdeepHollow"?`<article class="journey-road"><span class="eyebrow">THE SILVER ROADS</span><h3>${G.hasWorldMark("thread")?"Tess stitches the hollow together":"Every chamber has a thread"}</h3><p>${G.hasWorldMark("thread")?"Woven passages cross both lower root walls. Follow the pale threads for a quicker return toward the eastern road and southern silk cache.":"Wide gaps join the root chambers. The northeast loom belongs to Tess; follow the southern road for Rootdeep Silk."} The southwest caravan fire remains a safe place to recover.</p><p>${glasswaterProgress?.aligned?"The eastern exit returns to Glasswater's awakened sundial.":glasswaterProgress?.prism?"The eastern exit leads to Glasswater; bring its Prism to the sundial north of the crossroads.":"The eastern exit offers an optional Glasswater detour: find the Prism and awaken its sundial shortcut."} ${G.hasWorldMark("light")?"Your Lantern Mark opens its southern Titan gate.":"Its southern Titan gate opens after the Lantern Mark."}</p>${G.hasWorldMark("thread")?"":`<p>Dark attacks break Tess's ward. Strike a silk knot before the traveling bead reaches its junction to guide its next strand, then approach along the slack road.</p>`}${G.hasWorldMark("thread")?`<p>Tess's Spindle connects one more foe in a chain, while projectile arts recover 25% later. Her Silver Thread Mark still adds a ricochet to projectiles.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="spindle">Weigh Tess's gift</button>`:""}</article>`:""}
+      ${G.state.mapId==="hangingGardens"?`<article class="journey-road"><span class="eyebrow">THE MASON'S TERRACES</span><h3>${G.hasWorldMark("stone")?"The Mason's roads rise again":"Gardens held in patient hands"}</h3><p>${G.hasWorldMark("stone")?"Stone steps now cross both western channels near the caravan side. They make a direct return between the upper terrace, middle road, and southern promenade.":"Broad bridges cross the two channels. The northern terrace leads to the Old Mason; the southern promenade holds the Garden Keystone."} Rest at the southwest caravan fire.</p>${G.hasWorldMark("stone")?"":`<p>Blunt attacks break the Mason's ward. Strike his track handle to slide solid stone cover into a stone lane, then approach through the opened path.</p>`}${G.hasWorldMark("stone")?`<p>Mason's Plumbline lengthens the guard after a melee hit, but dash arts cost 1 more mana. His Patient Stone Mark widens the swing that earns it.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="plumbline">Weigh the Mason's gift</button>`:""}</article>`:""}
       ${G.state.mapId==="windscarCanyon"?`<article class="journey-road"><span class="eyebrow">THE TWO CANYON ROADS</span><h3>${G.hasWorldMark("sky")?"Aurelia gives the wind back":"Beneath the Sovereign's wings"}</h3><p>${G.hasWorldMark("sky")?"The feather pennants east of the caravan fire and on the northern high road now carry you between their landings. Walk up and interact to ride; clear danger from both ends first. Every form can travel on the wind.":"Take the northern traverse toward the Sky Sovereign's northeast perch, or explore the southern loop for the Windscar Feather. The silent feather pennants await Aurelia's Sky Mark."}</p><p>The southwest caravan fire restores hearts and mana. The middle road connects Sunstep Prairie to the Hanging Gardens.</p>${G.hasWorldMark("sky")?`<p>Sovereign's Plume is ready: dash arts recover 25% sooner, while area arts take 25% longer. Carry it alongside a World Mark.</p><button data-formlab-view="keepsakes" data-keepsake-inspect="plume">Weigh Aurelia's gift</button>`:""}</article>`:""}
       ${prairie?`<article class="journey-road"><span class="eyebrow">THE SUNSTEP COURIER CIRCUIT</span><h3>${prairie.active?`${prairie.active.step}/4 checkpoints · ${Math.ceil(prairie.active.time)} seconds left`:"A delivery before sundown"}</h3><p>${prairie.active?`Next: ${escapeHtml(prairie.active.next)}.`:"Start at the desk just east of the caravan camp. Visit the northwest, northeast, and south meadow pennants, then return within 45 seconds. Form changes and dash arts are welcome."}</p><p>${prairie.best?`Personal best: ${prairie.best.toFixed(2)}s. `:""}${prairie.pending?"Your Courier Satchel waits on the ground beside the caravan desk. Walk over it to collect 6 town spirit; your personal best is already saved.":prairie.done?"First delivery reward claimed; race again to improve your time.":"First successful delivery earns 6 town spirit."}</p></article>`:""}
       ${mistwood?`<article class="journey-road"><span class="eyebrow">THE THREE TRAIL BELLS</span><h3>${mistwood.open?"The middle road remembers":"A voice between the trees"}</h3><p>${mistwood.bells}/3 bells restored</p><p>${mistwood.open?`The central shortcut is open. ${mistwood.pending?"Your Trail Bell Keepsake waits beside the last bell you rang; collect it for 6 town spirit. ":""}${G.state.items.includes("trophy-heartwood-crown")?"The southeast clearing is quiet":"The Treant keeps the southeast clearing"}; the northwest pantry still offers a bite for the road.`:"Explore the northwest, northeast, and southwest clearings. Ring each bell after clearing nearby danger to open the middle road and earn a one-time recovery and 6 town spirit."}</p>${G.state.items.includes("trophy-heartwood-crown")?"":`<p>Blunt attacks break the Treant's ward. Leave the marked root circles before they bloom, dodge his charge sideways, then strike while he catches his breath.</p>`}</article>`:""}

@@ -155,6 +155,14 @@ h1, h2, .menu-tabs button, .menu-footer button, .abtn, #btn-map, #btn-pause {
 }
 #btn-b::after { content:"HOLD MIX"; position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); color:#73eff7; font:12px var(--font-game); white-space:nowrap; text-shadow:0 1px 2px #1a1c2c; }
 #touch-ui[data-mix-ready="false"] #btn-b::after { content:none; }
+@media (orientation:landscape) and (max-height:460px) {
+  #btn-zone { right: calc(6px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+  .abtn { width: 44px; height: 44px; border-width: 2px; font-size: 15px; background: rgba(51, 60, 87, 0.44); }
+  .abtn.big { width: 54px; height: 54px; font-size: 20px; }
+  #btn-swap span { font-size: 14px; }
+  #btn-swap small { margin-top: 2px; font-size: 9px; }
+  #btn-b::after { bottom: -8px; font-size: 9px; }
+}
 
 /* ---------- Paused radial form selector ---------- */
 #form-wheel {
