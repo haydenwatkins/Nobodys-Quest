@@ -44,6 +44,26 @@
   configureWorldCanvas();
 
   /* ---------- fit the screen, keep pixels chunky ---------- */
+  // At the east wall the camera can run out of room. Keep the touch
+  // targets fixed, but let Meridian show through overlapping buttons.
+  let touchButtons = [], fading = false;
+  function showMeridianThroughControls(s, camX, camY) {
+    if (!touchButtons.length) return;
+    const boss = s.mapId === "godTrial" && s.enemies.find(e =>
+      e.def.id === "godAvatar" && e.bossEngaged && !e.dead);
+    if (!boss && !fading) return;
+    fading = !!boss;
+    const size = boss && G.spriteMetrics(boss.def.sprite);
+    const x = boss && boss.x + (boss.hitKickX || 0) - camX;
+    const y = boss && boss.y + (boss.hitKickY || 0) - camY;
+    for (const { button, left, right, top, bottom } of touchButtons) {
+      const overlap = boss && x + size.w / 2 > left && x - size.w / 2 < right &&
+        y > top && y - size.h < bottom;
+      const filter = overlap ? "opacity(25%)" : "";
+      if (button.style.filter !== filter) button.style.filter = filter;
+    }
+  }
+
   function resize() {
     // visualViewport tracks the actually visible area on iOS as Safari's
     // address bar expands/collapses.  innerHeight can lag behind it.
@@ -75,6 +95,11 @@
     if (G.input.isTouch) {
       const map = document.getElementById("btn-map").getBoundingClientRect();
       const view = canvas.getBoundingClientRect();
+      touchButtons = Array.from(document.querySelectorAll("#btn-a, #btn-b, #btn-c, #btn-swap"), button => {
+        const box = button.getBoundingClientRect();
+        return { button, left: (box.left - view.left) / scale, right: (box.right - view.left) / scale,
+          top: (box.top - view.top) / scale, bottom: (box.bottom - view.top) / scale };
+      });
       G.touchHudTop = map.left < view.right ? Math.ceil((map.bottom - view.top) / scale) + 2 : 0;
     }
     G.ui.resizeOverlay(); // keep the sharp text layer aligned on top
@@ -585,6 +610,7 @@
       ctx.fillStyle = `rgba(26,28,44,${Math.min(1, s.mapReveal / 0.32)})`;
       ctx.fillRect(0, 0, G.W, G.H);
     }
+    showMeridianThroughControls(s, camX, camY);
     G.ui.drawHUD({ x: camX, y: camY }); // text/HUD on the sharp overlay
   }
 

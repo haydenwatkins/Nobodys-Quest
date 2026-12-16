@@ -1,8 +1,8 @@
 // Generated from the 2D allowlist. No takeover while another generation is playing.
 const prefix = "nobodys-quest-2d:";
-const cacheName = prefix + "d96666d5b98985b54368801bc617b9617a0808c649d345f170cd791121f1e853";
+const cacheName = prefix + "f05f69b481aedbdc90fec49676e23b5e13189b6c741c7264dfc8b192f00016dc";
 const files = {
-  "index.html": "fc663ed7043e50c11762c64755db9e62006b58872db7b84d96e1cf65fc61c3ce",
+  "index.html": "edaf0b661f3efb6ccc74ad0654e8b8b587e71959364cd991dc71ae21961689f4",
   "css/style.css?v=quest1": "bb13303b7b23d6bc4f19f8f750ea7920880dddfec4dc075918ac773c89af057a",
   "css/journey.css?v=20261009g": "067a8e5fdd36c9f9a0e0ea5b9a2492810f5c015d32ed5749f675c826fc6b79d3",
   "css/typography.css?v=20261007a": "c7f8123a107b32b73e098479f3db2c6795e952894af8f31e685cb0b2ea9cec90",
@@ -223,7 +223,7 @@ const files = {
   "js/engine/atlas-rebuilt-ground.js?v=20261019paired": "71014f56e86f6dca3758e0bc6b08bd76ba5a26fa085657870331f008c62131bc",
   "js/engine/meridian-paired-roads.js?v=20261019paired": "5ab1527b0dcfb488d2a4e03db53a252c065eba6b7c7fdb3e4e5483ba247522a6",
   "js/engine/field-kit.js?v=20261019bloom": "a2150aacd41b6639a538d1c595b7a562313272bd3da46d4113d4912e570e92ca",
-  "js/engine/main.js?v=quest1": "1e8f9b9505b2bf59b4c585f91548ef7eee78665035f72383535fa4aea5c34a51",
+  "js/engine/main.js?v=quest1": "b0623ed9a3b370187fcac9886595592dbfe2876184119515365fedbb855f5598",
   "assets/title-world-landscape-v2.webp": "1449eac2731443e5f65e7fbec0a9da8c887e9e12caea083a3189c4520ce964f4",
   "assets/title-world-portrait-v2.webp": "8bcff90e95a830ada24236c14dbf11dfa08d56cfd5fbaa62411c5c7335910817",
   "fonts/nunito-variable.woff2": "a04736b2bcc1bc1ad0bb284689a9a038025fccebd77f00a5f0f95d23e18e098e",
