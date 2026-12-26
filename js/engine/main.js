@@ -44,6 +44,32 @@
   configureWorldCanvas();
 
   /* ---------- fit the screen, keep pixels chunky ---------- */
+  // At the east wall the camera can run out of room. Keep the touch targets
+  // fixed, but let Meridian show through any button in front of her. Measure
+  // live because the legend button can appear partway through her fight.
+  const touchButtons = document.querySelectorAll("#btn-zone .abtn");
+  let fading = false;
+  function showMeridianThroughControls(s, camX, camY) {
+    if (!G.input.isTouch) return;
+    const boss = s.mapId === "godTrial" && s.enemies.find(e =>
+      e.def.id === "godAvatar" && e.bossEngaged && !e.dead);
+    if (!boss && !fading) return;
+    fading = !!boss;
+    const size = boss && G.spriteMetrics(boss.def.sprite);
+    const x = boss && boss.x + (boss.hitKickX || 0) - camX;
+    const y = boss && boss.y + (boss.hitKickY || 0) - camY;
+    const view = canvas.getBoundingClientRect(), scale = view.width / G.W;
+    const filters = Array.from(touchButtons, button => {
+      const box = button.getBoundingClientRect();
+      return boss && box.width &&
+        view.left + (x + size.w / 2) * scale > box.left && view.left + (x - size.w / 2) * scale < box.right &&
+        view.top + y * scale > box.top && view.top + (y - size.h) * scale < box.bottom ? "opacity(25%)" : "";
+    });
+    touchButtons.forEach((button, i) => {
+      if (button.style.filter !== filters[i]) button.style.filter = filters[i];
+    });
+  }
+
   function resize() {
     // visualViewport tracks the actually visible area on iOS as Safari's
     // address bar expands/collapses.  innerHeight can lag behind it.
@@ -585,6 +611,7 @@
       ctx.fillStyle = `rgba(26,28,44,${Math.min(1, s.mapReveal / 0.32)})`;
       ctx.fillRect(0, 0, G.W, G.H);
     }
+    showMeridianThroughControls(s, camX, camY);
     G.ui.drawHUD({ x: camX, y: camY }); // text/HUD on the sharp overlay
   }
 
